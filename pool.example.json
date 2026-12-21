@@ -1,0 +1,26 @@
+{
+  "schema_version": 2,
+  "host": "antigravity",
+  "preference": "balanced",
+  "workers": [
+    "claude-code",
+    "codex-cli",
+    "deepseek-api",
+    "gemini-desktop"
+  ],
+  "overrides": {
+    "codex-cli": {
+      "account": "plus-main",
+      "notes": "Primary subscription coding worker"
+    }
+  },
+  "custom_workers": [
+    {
+      "id": "codex-work",
+      "extends": "codex-cli",
+      "account": "team-backup",
+      "approval": "ask_user",
+      "notes": "Optional second account pool; used only if plus-main is cooling down and user approves"
+    }
+  ]
+}

@@ -3,420 +3,533 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Agent Architect — 多模型首席架构师编排 Skill & 在线可视化配置器</title>
+  <title>Agent Architect v2 — AI 梦之队指挥部 &amp; 资源池配置器</title>
   <style>
     :root {
-      --bg: #090b11;
-      --panel: rgba(255, 255, 255, 0.045);
-      --panel-hover: rgba(255, 255, 255, 0.075);
-      --border: rgba(255, 255, 255, 0.11);
-      --text: #f3f6fb;
-      --muted: #98a2b3;
-      --blue: #528bff;
-      --purple: #9e77ed;
-      --green: #32d583;
-      --amber: #fdb022;
+      --bg: #0b0f17;
+      --surface: #131a26;
+      --surface-2: #1a2333;
+      --border: #263248;
+      --border-active: #60a5fa;
+      --text: #e6edf7;
+      --muted: #93a4bd;
+      --accent: #60a5fa;
+      --accent-2: #34d399;
+      --purple: #a78bfa;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --radius: 14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", Roboto, Inter, sans-serif;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
-      background: radial-gradient(1100px 560px at 50% -10%, rgba(82,139,255,0.20), transparent 60%),
-                  radial-gradient(800px 460px at 85% 25%, rgba(158,119,237,0.16), transparent 55%),
-                  var(--bg);
+      margin: 0;
+      font-family: var(--sans);
+      background: radial-gradient(circle at top right, #182540 0%, var(--bg) 52%);
       color: var(--text);
       line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
     }
-    a { color: #84adff; text-decoration: none; }
+    a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
-
-    nav {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 20px 0; border-bottom: 1px solid var(--border);
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 36px 20px 84px; }
+    header { margin-bottom: 28px; }
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(96, 165, 250, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      margin-bottom: 12px;
     }
-    .brand { font-weight: 800; font-size: 18px; display: flex; align-items: center; gap: 8px; }
-    .grad { background: linear-gradient(90deg, #60a5fa, #c084fc, #34d399); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .nav-links { display: flex; gap: 20px; font-size: 14px; }
-    .nav-links a { color: var(--muted); }
-    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    h1 { margin: 0 0 12px; font-size: clamp(28px, 4.2vw, 42px); letter-spacing: -0.02em; line-height: 1.22; }
+    .lead { margin: 0; color: var(--muted); max-width: 800px; font-size: 16px; }
+    .top-links { margin-top: 16px; display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; font-weight: 500; }
 
-    .hero { text-align: center; padding: 68px 0 42px; }
-    .pill {
-      display: inline-block; padding: 6px 14px; border-radius: 999px; font-size: 13px;
-      background: rgba(82,139,255,0.12); border: 1px solid rgba(82,139,255,0.35); color: #b7d2ff; margin-bottom: 18px;
+    .value-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px; margin: 26px 0;
     }
-    h1 { font-size: clamp(32px, 4.8vw, 52px); font-weight: 800; letter-spacing: -1px; line-height: 1.15; margin-bottom: 16px; }
-    .sub { max-width: 720px; margin: 0 auto 28px; color: var(--muted); font-size: 16.5px; }
+    .value-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px;
+    }
+    .value-card h3 { margin: 0 0 6px; font-size: 15.5px; color: var(--text); }
+    .value-card p { margin: 0; font-size: 13.5px; color: var(--muted); }
 
-    /* Configurator layout */
-    .config-card {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 20px; padding: 28px;
-      margin-bottom: 40px; backdrop-filter: blur(12px);
+    .bridge-card {
+      background: linear-gradient(135deg, rgba(167, 139, 250, 0.14), rgba(96, 165, 250, 0.1));
+      border: 1px solid rgba(167, 139, 250, 0.42);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      margin: 22px 0 26px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
     }
-    .step-hd { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; margin-bottom: 14px; }
+    .bridge-text { flex: 1 1 540px; }
+    .bridge-card h2 { margin: 0 0 6px; font-size: 17px; color: #ddd6fe; }
+    .bridge-card p { margin: 0; font-size: 14px; color: #cbd5e1; }
+    .bridge-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .auto-banner {
+      background: linear-gradient(135deg, rgba(52, 211, 153, 0.12), rgba(96, 165, 250, 0.08));
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin: 0 0 28px;
+    }
+    .auto-banner h2 { margin: 0 0 6px; font-size: 16px; color: var(--accent-2); }
+    .auto-banner p { margin: 0 0 12px; font-size: 14px; color: var(--muted); }
+    .cmd-row {
+      display: flex; gap: 10px; align-items: center;
+      background: #090d14; border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 12px;
+    }
+    .cmd-row code {
+      font-family: var(--mono); font-size: 13px; color: #dbeafe;
+      overflow-x: auto; white-space: nowrap; flex: 1;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+    .panel h2 {
+      margin: 0 0 6px; font-size: 18px;
+      display: flex; align-items: center; gap: 8px;
+    }
     .step-num {
-      width: 26px; height: 26px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center;
-      background: linear-gradient(135deg, var(--blue), var(--purple)); font-size: 13px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px; border-radius: 50%;
+      background: rgba(96, 165, 250, 0.18); color: var(--accent);
+      font-size: 13px; font-weight: 700;
     }
-    .presets { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 28px; }
-    .preset-btn {
-      text-align: left; background: rgba(255,255,255,0.03); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px 16px; color: var(--text); cursor: pointer; transition: all .15s;
-    }
-    .preset-btn:hover { background: var(--panel-hover); border-color: rgba(82,139,255,0.5); }
-    .preset-btn.active { background: rgba(82,139,255,0.14); border-color: var(--blue); box-shadow: 0 0 0 1px rgba(82,139,255,0.35); }
-    .preset-btn strong { display: block; font-size: 14.5px; margin-bottom: 4px; }
-    .preset-btn span { font-size: 12.5px; color: var(--muted); }
+    .hint { margin: 0 0 16px; font-size: 13.5px; color: var(--muted); }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 24px; }
-    .field { background: rgba(255,255,255,0.025); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
-    .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #dbeafe; }
-    .field small { display: block; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
-    select, input[type="text"] {
-      width: 100%; background: #0c101a; border: 1px solid rgba(255,255,255,0.16); color: var(--text);
-      border-radius: 8px; padding: 9px 11px; font-size: 13.5px; outline: none;
+    .host-grid, .pref-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px;
     }
-    select:focus, input[type="text"]:focus { border-color: var(--blue); }
+    .choice-btn {
+      background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text); border-radius: 10px; padding: 12px;
+      text-align: left; cursor: pointer; transition: 0.15s border-color, 0.15s background;
+    }
+    .choice-btn:hover { border-color: #465a7a; }
+    .choice-btn.active {
+      border-color: var(--border-active);
+      background: rgba(96, 165, 250, 0.13);
+    }
+    .choice-title { font-weight: 600; font-size: 14px; display: block; }
+    .choice-sub { font-size: 12px; color: var(--muted); display: block; margin-top: 3px; }
 
-    .checks { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 26px; }
-    .chk {
-      display: inline-flex; align-items: center; gap: 8px; padding: 8px 13px; border-radius: 10px;
-      background: rgba(255,255,255,0.03); border: 1px solid var(--border); font-size: 13px; cursor: pointer;
+    .cat-title {
+      font-size: 13px; letter-spacing: 0.04em;
+      color: var(--muted); margin: 18px 0 10px; font-weight: 700;
     }
-    .chk input { accent-color: var(--blue); }
+    .worker-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 10px;
+    }
+    .worker-card {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 14px; cursor: pointer;
+      transition: 0.15s border-color, 0.15s background;
+    }
+    .worker-card:hover { border-color: #465a7a; }
+    .worker-card.selected {
+      border-color: var(--accent-2);
+      background: rgba(52, 211, 153, 0.1);
+    }
+    .worker-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .worker-name { font-weight: 600; font-size: 14px; }
+    .tag {
+      font-size: 11px; padding: 2px 7px; border-radius: 999px;
+      background: #0d131f; border: 1px solid var(--border); color: var(--muted);
+      white-space: nowrap;
+    }
+    .tag.sub { color: #93c5fd; border-color: rgba(147, 197, 253, 0.35); }
+    .tag.payg { color: #fcd34d; border-color: rgba(252, 211, 77, 0.35); }
+    .tag.free { color: #6ee7b7; border-color: rgba(110, 231, 183, 0.35); }
+    .worker-meta { font-size: 12px; color: var(--muted); margin-top: 6px; }
 
-    .warn-box {
-      display: none; background: rgba(253,176,34,0.12); border: 1px solid rgba(253,176,34,0.4);
-      color: #fde68a; border-radius: 12px; padding: 12px 16px; font-size: 13px; margin-bottom: 18px;
+    details.custom-box {
+      margin-top: 18px; background: #0e1420;
+      border: 1px dashed var(--border); border-radius: 10px; padding: 12px 14px;
     }
-
-    .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-    .tab {
-      background: rgba(255,255,255,0.04); border: 1px solid var(--border); color: var(--muted);
-      padding: 7px 14px; border-radius: 8px; font-size: 13px; cursor: pointer; font-weight: 600;
+    details.custom-box summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--accent); }
+    .form-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 10px; margin-top: 14px;
     }
-    .tab.active { background: rgba(82,139,255,0.18); border-color: var(--blue); color: var(--text); }
-
-    .code-wrap { position: relative; }
-    pre {
-      background: #05070c; border: 1px solid var(--border); border-radius: 12px; padding: 18px;
-      overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.8px;
-      color: #d1e3ff; max-height: 360px; white-space: pre-wrap; word-break: break-word;
+    label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+    input, select {
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text); border-radius: 8px; padding: 8px 10px; font-size: 13px;
     }
-    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
     .btn {
-      padding: 10px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 600; cursor: pointer; border: none;
+      background: var(--accent); color: #08101c; border: none;
+      border-radius: 8px; padding: 8px 14px; font-weight: 700; font-size: 13px;
+      cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center;
     }
-    .btn-primary { background: linear-gradient(135deg, var(--blue), var(--purple)); color: #fff; }
-    .btn-ghost { background: rgba(255,255,255,0.07); color: var(--text); border: 1px solid var(--border); }
-    .btn:hover { opacity: 0.92; }
+    .btn:hover { opacity: 0.92; text-decoration: none; }
+    .btn.secondary {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+    }
+    .btn.purple {
+      background: var(--purple); color: #120d24;
+    }
+    .custom-list { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(96, 165, 250, 0.14); border: 1px solid rgba(96, 165, 250, 0.35);
+      border-radius: 999px; padding: 4px 10px; font-size: 12.5px;
+    }
+    .pill button {
+      background: none; border: none; color: var(--danger);
+      cursor: pointer; font-weight: 700; padding: 0; font-size: 14px;
+    }
 
-    .pillars { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 28px 0 54px; }
-    .pillar { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
-    .pillar h3 { font-size: 16px; margin-bottom: 6px; }
-    .pillar p { font-size: 13.5px; color: var(--muted); }
-
-    footer { border-top: 1px solid var(--border); padding: 30px 0 44px; text-align: center; color: var(--muted); font-size: 13px; }
+    pre {
+      margin: 0; background: #090d14; border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px; overflow-x: auto;
+      font-family: var(--mono); font-size: 12.5px; color: #dbeafe;
+    }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0 16px; }
+    .security-note {
+      margin-top: 14px; font-size: 12.5px; color: var(--muted);
+      border-left: 3px solid var(--accent-2); padding-left: 12px;
+    }
+    footer {
+      margin-top: 38px; text-align: center; font-size: 13px; color: var(--muted);
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <nav>
-      <div class="brand"><span class="grad">👑 Agent Architect</span></div>
-      <div class="nav-links">
-        <a href="#configurator">30 秒可视化配置器</a>
-        <a href="#why">核心理念</a>
-        <a href="https://yujunjoe-source.github.io/gemini-desktop-bridge/" target="_blank">Gemini Desktop Bridge ↗</a>
-        <a href="https://github.com/yujunjoe-source/agent-architect" target="_blank">GitHub ↗</a>
-      </div>
-    </nav>
-
-    <header class="hero">
-      <div class="pill">✦ 模型无关 · 异构交叉互审 · 30 秒可视化生成专属 /architect Skill</div>
-      <h1>把你手头的所有 AI 工具<br/>编排成一支 <span class="grad">首席架构师团队</span></h1>
-      <p class="sub">
-        不管你用的是 <strong>Claude Code、Codex、GLM、DeepSeek、Qwen、Cursor</strong> 还是 <strong>Antigravity</strong>，不用懂复杂 Prompt 语法——在下面点选你手头有的模型，30 秒生成可直接安装的 <code>/architect</code> 多 Agent 编排 Skill。
+    <header>
+      <span class="badge">✦ Agent Architect v2 • 可扩展 AI 资源池 + 动态路由</span>
+      <h1>你只跟「首席架构师」说话，<br />手里所有 AI 工具自动并行干活。</h1>
+      <p class="lead">
+        不用再手动切 5 个窗口、也不用写死“谁当主程谁当 QA”。只要登记你手里有哪些 AI 工具（CLI 编程工具、MCP 特种工具、便宜的只读 API），输入 <code>/architect</code> 后，首席架构师会自动拆活、并行派工、换另一家模型盲审代码，并在限流时自动切备用。
       </p>
+      <div class="top-links">
+        <a href="https://github.com/yujunjoe-source/agent-architect" target="_blank" rel="noopener">📦 GitHub 仓库与文档</a>
+        <a href="https://yujunjoe-source.github.io/gemini-desktop-bridge/" target="_blank" rel="noopener">🌉 配套桥梁：Gemini Desktop Bridge</a>
+        <a href="#builder">🛠️ 直接进入下方配置器</a>
+      </div>
     </header>
 
-    <!-- Interactive Configurator -->
-    <section id="configurator" class="config-card">
-      <div class="step-hd"><span class="step-num">1</span> 小白 1 秒抄作业：选一套最接近你的套餐（可随时微调）</div>
-      <div class="presets">
-        <button class="preset-btn active" onclick="applyPreset('full', this)">
-          <strong>🏆 全家桶顶配</strong>
-          <span>Antigravity + Codex + DeepSeek + Gemini Desktop Bridge</span>
-        </button>
-        <button class="preset-btn" onclick="applyPreset('claude', this)">
-          <strong>🟣 Claude 党黄金组合</strong>
-          <span>Claude Code 主力 + GLM/DeepSeek 异构 QA + Gemini Bridge</span>
-        </button>
-        <button class="preset-btn" onclick="applyPreset('cn', this)">
-          <strong>🇨🇳 国产高性价比组合</strong>
-          <span>Cursor/Claude 主控 + GLM 编码 + DeepSeek 异构互审</span>
-        </button>
-        <button class="preset-btn" onclick="applyPreset('minimal', this)">
-          <strong>⚡ 极简双模型入门</strong>
-          <span>任意 2 家不同厂商模型，跑通「谁写，另一家审」最小闭环</span>
-        </button>
+    <section class="value-grid">
+      <div class="value-card">
+        <h3>1. 声明你有什么，路由交给架构师</h3>
+        <p>只需勾选你拥有的工具或自定义多账号，架构师按任务需求（改代码 / 只读盲审 / 深度调研）实时挑最合适的 Worker。</p>
       </div>
-
-      <div class="step-hd"><span class="step-num">2</span> 按你手头已有的工具微调角色槽位</div>
-      <div id="homoWarn" class="warn-box">
-        ⚠️ 检测到「主力编码」和「异构 QA」属于同一家模型！建议把 QA 换成不同厂商模型（如 GLM / DeepSeek / Gemini / Claude），才能真正消除同模型盲区。
+      <div class="value-card">
+        <h3>2. 异构交叉盲审，打破模型盲区</h3>
+        <p>强制执行“谁写代码，换另一家厂商的模型盲审”。哪怕只有 1 个主力订阅，配个几分钱的 DeepSeek / GLM API 也能立刻开启跨模型 QA。</p>
       </div>
-      <div class="grid-2">
-        <div class="field">
-          <label>宿主安装目标（你平时在哪个软件里输入 /architect？）</label>
-          <small>决定一键安装命令把文件放到哪个目录</small>
-          <select id="host" onchange="render()">
-            <option value="antigravity">Antigravity (~/.agents/skills/architect)</option>
-            <option value="claude">Claude Code (~/.claude/skills/architect)</option>
-            <option value="codex">Codex CLI (~/.codex/skills/architect)</option>
-            <option value="cursor">Cursor (./.cursor/rules/architect.mdc)</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>👑 首席架构师 (ORCHESTRATOR)</label>
-          <small>只做决策、拆单、读摘要与签收，不亲自写代码</small>
-          <select id="orchestrator" onchange="render()">
-            <option value="Antigravity (Gemini)">Antigravity (Gemini)</option>
-            <option value="Claude Code (Claude Sonnet/Opus)">Claude Code (Claude Sonnet/Opus)</option>
-            <option value="Cursor (Claude / GPT)">Cursor (Claude / GPT)</option>
-            <option value="Codex CLI (GPT)">Codex CLI (GPT)</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>🛠️ 主力编码 Worker (CODER_PRIMARY)</label>
-          <small>承接复杂业务开发、重构、疑难 Debug 与构建测试</small>
-          <select id="primary" onchange="render()">
-            <option value="codex|openai">Codex CLI (OpenAI GPT)</option>
-            <option value="claude|anthropic">Claude Code CLI (Anthropic Claude)</option>
-            <option value="glm|zhipu">GLM CLI / OpenCode (智谱 GLM-4)</option>
-            <option value="deepseek|deepseek">DeepSeek CLI / OpenCode (DeepSeek)</option>
-            <option value="qwen|alibaba">Qwen Code / 百炼 (通义千问)</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>⚡ 轻量分流 Worker (CODER_LIGHT)</label>
-          <small>承接单测、脚手架、小模块，替主力模型省额度</small>
-          <select id="light" onchange="render()">
-            <option value="deepseek|deepseek">DeepSeek Flash / OpenCode (极低成本)</option>
-            <option value="glm|zhipu">GLM-4 Flash / Air (智谱轻量档)</option>
-            <option value="qwen|alibaba">Qwen Flash / Coder (通义轻量档)</option>
-            <option value="codex-mini|openai">Codex 轻量档 (Mini / Low)</option>
-            <option value="claude-haiku|anthropic">Claude Haiku / Sonnet Low</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>🔍 异构跨模型 QA (QA_HETEROGENEOUS)</label>
-          <small>强制与主力编码不同厂商，专职反向盲测与红队挑刺</small>
-          <select id="qa" onchange="render()">
-            <option value="deepseek|deepseek">DeepSeek (OpenCode 只读盲测)</option>
-            <option value="glm|zhipu">GLM-4 (智谱只读盲测)</option>
-            <option value="claude|anthropic">Claude Code (Anthropic 只读盲测)</option>
-            <option value="codex|openai">Codex (OpenAI 只读盲测)</option>
-            <option value="gemini|google">Gemini CLI / Desktop (Google 只读盲测)</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>🌉 后台重活 MCP (HEAVY_ASYNC_MCP · 可选)</label>
-          <small>卸载 Deep Research、多 PDF 分析、只读代码盲审与生图</small>
-          <select id="mcp" onchange="render()">
-            <option value="gemini-desktop">启用 Gemini Desktop Bridge (推荐 · 复用 Google AI Pro)</option>
-            <option value="none">暂不启用（纯 CLI Worker 模式）</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="step-hd"><span class="step-num">3</span> 勾选要开启的架构师铁律</div>
-      <div class="checks">
-        <label class="chk"><input type="checkbox" id="ruleParallel" checked onchange="render()" /> 并行优先 + 写锁越界校验 (`git diff`)</label>
-        <label class="chk"><input type="checkbox" id="ruleHetero" checked onchange="render()" /> 异构交叉互审（谁写，另一家审）</label>
-        <label class="chk"><input type="checkbox" id="ruleDebate" checked onchange="render()" /> 重大决策三方异构博弈</label>
-        <label class="chk"><input type="checkbox" id="ruleVisual" checked onchange="render()" /> 视觉接触表 & 生产端到端防幻觉验收</label>
-        <label class="chk"><input type="checkbox" id="ruleRotate" checked onchange="render()" /> 上下文高水位自动交接（防爆上下文）</label>
-      </div>
-
-      <div class="step-hd"><span class="step-num">4</span> 一键安装或下载你生成的专属配置</div>
-      <div class="tabs">
-        <button class="tab active" onclick="switchTab('cmd', this)">🚀 一行终端安装命令（最省事）</button>
-        <button class="tab" onclick="switchTab('roster', this)">📄 预览生成的 roster.md</button>
-      </div>
-      <div class="code-wrap">
-        <pre id="output"></pre>
-      </div>
-      <div class="actions">
-        <button class="btn btn-primary" onclick="copyOutput(this)">📋 一键复制上方内容</button>
-        <button class="btn btn-ghost" onclick="downloadRoster()">⬇️ 直接下载 roster.md</button>
+      <div class="value-card">
+        <h3>3. 省钱优先 + 硬性防泄密</h3>
+        <p>默认先用包月订阅、少烧按量 API；429 冷却落盘不怕对话压缩；Direct API 自带域名白名单与 `.env`/密钥自动拦截。</p>
       </div>
     </section>
 
-    <section id="why">
-      <div class="pillars">
-        <div class="pillar">
-          <h3>🎯 首席 + 总监 + 双通道交卷</h3>
-          <p>总监向首席交 ≤10 行技术回执省上下文，同时在自己对话给老板留“说人话三段式”，随时支持 Walk-in 直接插手。</p>
+    <section class="bridge-card">
+      <div class="bridge-text">
+        <h2>🌉 黄金搭档：搭配 Gemini Desktop Bridge，把官方 Gemini 桌面端也编进队伍！</h2>
+        <p>
+          订阅了 <strong>Google AI Pro / Ultra</strong>？装上同系列开源项目 <strong>Gemini Desktop Bridge</strong> 后，<code>/architect</code> 会在后台自动把 <strong>Deep Research 万字调研、多 PDF 核对、大仓库只读盲审、2048px 高清生图</strong> 派给你已登录的官方 Gemini Desktop 静默跑完——一边写代码、一边出报告和配图，两边订阅权益都不闲置。
+        </p>
+      </div>
+      <div class="bridge-actions">
+        <a class="btn purple" href="https://yujunjoe-source.github.io/gemini-desktop-bridge/" target="_blank" rel="noopener">了解 Gemini Desktop Bridge →</a>
+        <a class="btn secondary" href="https://github.com/yujunjoe-source/gemini-desktop-bridge" target="_blank" rel="noopener">GitHub 仓库</a>
+      </div>
+    </section>
+
+    <section class="auto-banner">
+      <h2>⚡ 最快上手（10 秒）：一行命令自动扫描你电脑上的 AI 工具</h2>
+      <p>自动检测本机已安装的 CLI、<code>gemini-desktop-bridge</code> 以及已设置的 <code>*_API_KEY</code> 环境变量（绝不读取或上传密钥值），自动生成 <code>pool.json</code> 并完成安装：</p>
+      <div class="cmd-row">
+        <code id="autoCmd">curl -fsSL https://raw.githubusercontent.com/yujunjoe-source/agent-architect/main/setup.sh | bash -s -- --auto --host antigravity</code>
+        <button class="btn" onclick="copyText('autoCmd', this)">复制命令</button>
+      </div>
+    </section>
+
+    <section class="panel" id="builder">
+      <h2><span class="step-num">1</span> 选择你的「首席架构师」宿主</h2>
+      <p class="hint">你平时在哪个工具里输入 <code>/architect</code>？用来决定安装路径与架构师自身所属的模型厂商族。</p>
+      <div class="host-grid" id="hostGrid"></div>
+    </section>
+
+    <section class="panel">
+      <h2><span class="step-num">2</span> 像逛超市一样勾选你拥有的 AI 工具</h2>
+      <p class="hint">自由多选，数量不限。具体哪个任务派给谁，由架构师在干活时动态决定。</p>
+
+      <div class="cat-title">💻 CLI 编程工具（可改代码 + 跑终端测试）</div>
+      <div class="worker-grid" id="cliGrid"></div>
+
+      <div class="cat-title">🔌 MCP 特种工具（运行时自动探测可用工具）</div>
+      <div class="worker-grid" id="mcpGrid"></div>
+
+      <div class="cat-title">⚡ Direct 模型 API（只读 QA / 代码盲审 / 红队辩论，安全防泄密）</div>
+      <div class="worker-grid" id="apiGrid"></div>
+
+      <details class="custom-box">
+        <summary>+ 添加自定义 Worker 或同一工具的第二个账号（多账号容灾）</summary>
+        <p class="hint" style="margin-top:8px;">
+          可为已有 CLI 添加第二个账号池，或接入任意 OpenAI 兼容 API。<strong>切勿在此粘贴真实 API Key</strong>，只填环境变量名即可。
+        </p>
+        <div class="form-grid">
+          <label>Worker ID（唯一标识）
+            <input id="cId" placeholder="例如 codex-work 或 my-llm" />
+          </label>
+          <label>形态（Modality）
+            <select id="cMod">
+              <option value="cli_harness">cli_harness（写代码 + 跑测试）</option>
+              <option value="direct_api">direct_api（只读 QA / 辩论）</option>
+              <option value="mcp_server">mcp_server（MCP 工具）</option>
+            </select>
+          </label>
+          <label>模型厂商族（用于异构 QA）
+            <select id="cFam">
+              <option value="openai">openai</option>
+              <option value="anthropic">anthropic</option>
+              <option value="google">google</option>
+              <option value="deepseek">deepseek</option>
+              <option value="zhipu">zhipu</option>
+              <option value="qwen">qwen</option>
+              <option value="local">local</option>
+              <option value="other">other</option>
+            </select>
+          </label>
+          <label>计费方式
+            <select id="cBill">
+              <option value="subscription">subscription（包月订阅）</option>
+              <option value="payg_api">payg_api（按量 API）</option>
+              <option value="local_free">local_free（本地免费）</option>
+            </select>
+          </label>
+          <label>账号 / 配置标签（可选）
+            <input id="cAcct" placeholder="例如 acct-2 或 team" />
+          </label>
+          <label>审批策略
+            <select id="cAppr">
+              <option value="auto">auto（自动）</option>
+              <option value="ask_user">ask_user（高成本先问我）</option>
+            </select>
+          </label>
+          <label>继承预设（可选）
+            <input id="cExt" placeholder="例如 codex-cli" />
+          </label>
+          <label>模型名 / 调用提示
+            <input id="cModel" placeholder="模型 ID 或 CLI 命令提示" />
+          </label>
+          <label>API Base URL（仅 direct_api）
+            <input id="cUrl" placeholder="https://api.example.com/v1" />
+          </label>
+          <label>API Key 环境变量名（仅 direct_api）
+            <input id="cEnv" placeholder="MY_API_KEY" />
+          </label>
         </div>
-        <div class="pillar">
-          <h3>⚔️ 异构互审消灭单模型盲区</h3>
-          <p>硬性规定「谁写代码，另一家模型审」，重大架构决策启动「建构者 × 红队 × 第三裁判」三方博弈。</p>
+        <div style="margin-top:12px;">
+          <button class="btn secondary" type="button" onclick="addCustomWorker()">添加到资源池</button>
         </div>
-        <div class="pillar">
-          <h3>⚖️ 并行写锁与动态额度均衡</h3>
-          <p>写集合不相交的任务同轮并行派出，按各平台余量动态分流，配合 <a href="https://yujunjoe-source.github.io/gemini-desktop-bridge/" target="_blank">Gemini Desktop Bridge</a> 把所有订阅权益榨干。</p>
-        </div>
-        <div class="pillar">
-          <h3>🛡️ 客观反幻觉验收铁律</h3>
-          <p>拒绝“感觉不错”式放行：必跑 `git diff` 写锁核查、真实浏览器截图/接触表、生产端口 200 & 0 报错验证。</p>
-        </div>
+        <div class="custom-list" id="customList"></div>
+      </details>
+    </section>
+
+    <section class="panel">
+      <h2><span class="step-num">3</span> 选择全局调度偏好</h2>
+      <p class="hint">告诉架构师你更看重省钱、均衡还是极致质量。</p>
+      <div class="pref-grid" id="prefGrid"></div>
+    </section>
+
+    <section class="panel">
+      <h2><span class="step-num">4</span> 一键安装你的专属资源池</h2>
+      <p class="hint"><code>pool.json</code> 不包含任何密钥，全部在本地生效。复制下面一行命令到终端回车即可安装完成：</p>
+      <div class="cmd-row">
+        <code id="installCmd"></code>
+        <button class="btn" onclick="copyText('installCmd', this)">复制安装命令</button>
+      </div>
+      <div class="actions">
+        <button class="btn secondary" onclick="copyText('poolJson', this)">复制 pool.json</button>
+        <button class="btn secondary" onclick="downloadPool()">下载 pool.json</button>
+      </div>
+      <pre id="poolJson"></pre>
+      <div class="security-note">
+        <strong>内置安全防线：</strong>所有 Direct API 请求均通过 <code>scripts/call-api.py</code> 执行，强制校验可信域名白名单、自动屏蔽 <code>.env*</code> 与 <code>.gitignore</code> 文件、发送前正则扫描防密钥泄露，并在 <code>.agent-architect/state.json</code> 记录冷却与调用上限。
       </div>
     </section>
 
     <footer>
-      MIT License · <a href="https://github.com/yujunjoe-source/agent-architect" target="_blank">yujunjoe-source/agent-architect</a> · 推荐搭配 <a href="https://github.com/yujunjoe-source/gemini-desktop-bridge" target="_blank">gemini-desktop-bridge</a> 使用
+      MIT License • <a href="https://github.com/yujunjoe-source/agent-architect">agent-architect</a> • 黄金搭档：<a href="https://github.com/yujunjoe-source/gemini-desktop-bridge">gemini-desktop-bridge</a>
     </footer>
   </div>
 
   <script>
-    let currentTab = 'cmd';
-    const LABELS = {
-      'codex|openai': ['Codex CLI', 'OpenAI GPT (standard coding tier)', 'codex exec --skip-git-repo-check -m "<model>"'],
-      'claude|anthropic': ['Claude Code CLI', 'Anthropic Claude Sonnet/Opus', 'claude -p "<prompt>" --model "<model>"'],
-      'glm|zhipu': ['GLM / OpenCode', 'Zhipu GLM-4', 'opencode run -m "zhipu/glm-4"'],
-      'deepseek|deepseek': ['DeepSeek / OpenCode', 'DeepSeek V3/V4 Flash', 'opencode run -m "deepseek/deepseek-chat"'],
-      'qwen|alibaba': ['Qwen / Bailian', 'Alibaba Qwen Coder', 'qwen -p "<prompt>"'],
-      'codex-mini|openai': ['Codex CLI (Light)', 'OpenAI Mini / Low effort', 'codex exec -m "<mini-model>" -c model_reasoning_effort="low"'],
-      'claude-haiku|anthropic': ['Claude Code (Light)', 'Anthropic Claude Haiku', 'claude -p "<prompt>" --model "haiku"'],
-      'gemini|google': ['Gemini CLI / Desktop', 'Google Gemini', 'gemini -p "<prompt>"']
+    const HOSTS = [
+      { id: "antigravity", label: "Antigravity (AGY)", sub: "~/.agents/skills/architect" },
+      { id: "claude-code", label: "Claude Code", sub: "~/.claude/skills/architect" },
+      { id: "codex", label: "OpenAI Codex CLI", sub: "~/.codex/skills/architect" },
+      { id: "opencode", label: "OpenCode", sub: "~/.config/opencode/skills/architect" },
+      { id: "cursor", label: "Cursor", sub: "~/.cursor/skills/architect" },
+      { id: "generic", label: "通用 / 项目内安装", sub: "./.agents/skills/architect" },
+    ];
+
+    const PREFS = [
+      { id: "save_money", label: "省钱优先", sub: "本地免费 → 包月订阅 → 低价 API" },
+      { id: "balanced", label: "均衡模式（推荐）", sub: "优先吃满包月订阅，低价 API 做盲审" },
+      { id: "max_quality", label: "质量优先", sub: "优先派最强主力，依然遵守审批闸门" },
+    ];
+
+    const WORKERS = [
+      { id: "claude-code", cat: "cli", name: "Claude Code", fam: "anthropic", bill: "subscription", desc: "复杂架构、重构、深度代码审查" },
+      { id: "codex-cli", cat: "cli", name: "Codex CLI", fam: "openai", bill: "subscription", desc: "系统级开发、疑难排错、工程审查" },
+      { id: "opencode", cat: "cli", name: "OpenCode", fam: "other", bill: "subscription", desc: "脚手架、单测、轻量模块分流" },
+      { id: "aider", cat: "cli", name: "Aider", fam: "other", bill: "payg_api", desc: "轻量 Git 原生代码修改" },
+      { id: "gemini-cli", cat: "cli", name: "Gemini CLI", fam: "google", bill: "subscription", desc: "常规编程与长上下文分析" },
+      { id: "cursor-agent", cat: "cli", name: "Cursor Agent CLI", fam: "other", bill: "subscription", desc: "无头模式 Cursor 编程任务" },
+
+      { id: "gemini-desktop", cat: "mcp", name: "Gemini Desktop Bridge", fam: "google", bill: "subscription", desc: "Deep Research / 多 PDF / 盲审 / 2K 生图" },
+      { id: "playwright-mcp", cat: "mcp", name: "Playwright / 浏览器 MCP", fam: "other", bill: "local_free", desc: "真机截图、页面布局与控制台验收" },
+
+      { id: "deepseek-api", cat: "api", name: "DeepSeek API", fam: "deepseek", bill: "payg_api", desc: "DEEPSEEK_API_KEY • 高性价比只读盲审" },
+      { id: "zhipu-glm-api", cat: "api", name: "智谱 GLM API", fam: "zhipu", bill: "payg_api", desc: "ZHIPU_API_KEY • 只读盲审与中文文档" },
+      { id: "qwen-dashscope-api", cat: "api", name: "通义千问 DashScope", fam: "qwen", bill: "payg_api", desc: "DASHSCOPE_API_KEY • 只读盲审与总结" },
+      { id: "openrouter-api", cat: "api", name: "OpenRouter API", fam: "other", bill: "payg_api", desc: "OPENROUTER_API_KEY • 多模型红队/盲审" },
+      { id: "openai-api", cat: "api", name: "OpenAI API", fam: "openai", bill: "payg_api", desc: "OPENAI_API_KEY • 默认高成本先问我" },
+      { id: "ollama-local", cat: "api", name: "Ollama 本地模型", fam: "local", bill: "local_free", desc: "100% 本地免费隐私只读审查" },
+    ];
+
+    const state = {
+      host: "antigravity",
+      preference: "balanced",
+      selected: new Set(["claude-code", "codex-cli", "deepseek-api", "gemini-desktop"]),
+      custom: [],
     };
-    const HOST_DIRS = {
-      antigravity: '$HOME/.agents/skills/architect',
-      claude: '$HOME/.claude/skills/architect',
-      codex: '$HOME/.codex/skills/architect',
-      cursor: './.cursor/skills/architect'
-    };
 
-    function applyPreset(name, btn) {
-      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-      if (name === 'full') {
-        document.getElementById('host').value = 'antigravity';
-        document.getElementById('orchestrator').value = 'Antigravity (Gemini)';
-        document.getElementById('primary').value = 'codex|openai';
-        document.getElementById('light').value = 'deepseek|deepseek';
-        document.getElementById('qa').value = 'deepseek|deepseek';
-        document.getElementById('mcp').value = 'gemini-desktop';
-      } else if (name === 'claude') {
-        document.getElementById('host').value = 'claude';
-        document.getElementById('orchestrator').value = 'Claude Code (Claude Sonnet/Opus)';
-        document.getElementById('primary').value = 'claude|anthropic';
-        document.getElementById('light').value = 'glm|zhipu';
-        document.getElementById('qa').value = 'deepseek|deepseek';
-        document.getElementById('mcp').value = 'gemini-desktop';
-      } else if (name === 'cn') {
-        document.getElementById('host').value = 'cursor';
-        document.getElementById('orchestrator').value = 'Cursor (Claude / GPT)';
-        document.getElementById('primary').value = 'glm|zhipu';
-        document.getElementById('light').value = 'qwen|alibaba';
-        document.getElementById('qa').value = 'deepseek|deepseek';
-        document.getElementById('mcp').value = 'none';
-      } else if (name === 'minimal') {
-        document.getElementById('host').value = 'claude';
-        document.getElementById('orchestrator').value = 'Claude Code (Claude Sonnet/Opus)';
-        document.getElementById('primary').value = 'claude|anthropic';
-        document.getElementById('light').value = 'deepseek|deepseek';
-        document.getElementById('qa').value = 'deepseek|deepseek';
-        document.getElementById('mcp').value = 'none';
-      }
-      render();
-    }
-
-    function buildRoster() {
-      const orch = document.getElementById('orchestrator').value;
-      const pVal = document.getElementById('primary').value;
-      const lVal = document.getElementById('light').value;
-      const qVal = document.getElementById('qa').value;
-      const mcp = document.getElementById('mcp').value;
-
-      const p = LABELS[pVal], l = LABELS[lVal], q = LABELS[qVal];
-      const rules = [];
-      if (document.getElementById('ruleParallel').checked) rules.push('- Parallel-First dispatch with explicit Allowed/Forbidden file write-locks and `git diff --name-only` verification');
-      if (document.getElementById('ruleHetero').checked) rules.push('- Mandatory Heterogeneous Cross-Model QA (never self-approve with the same model family)');
-      if (document.getElementById('ruleDebate').checked) rules.push('- 2-Way / 3-Way Multi-Model Debate for high-stakes architecture trade-offs');
-      if (document.getElementById('ruleVisual').checked) rules.push('- Objective Visual (real screenshots / contact sheets) & Production E2E acceptance');
-      if (document.getElementById('ruleRotate').checked) rules.push('- Context watermark monitoring & clean structured handoff at >=150k-180k tokens');
-
-      const mcpRow = mcp === 'gemini-desktop'
-        ? '| **`HEAVY_ASYNC_MCP`** | `gemini-desktop` MCP | [gemini-desktop-bridge](https://github.com/yujunjoe-source/gemini-desktop-bridge) | Deep Research, batch PDF (`input_files`), read-only codebase review (`input_dir`), 2048px PNG; video reminds user to click Save |'
-        : '| **`HEAVY_ASYNC_MCP`** | *(Disabled)* | — | Enable anytime by installing gemini-desktop-bridge |';
-
-      return `# Worker Roster (roster.md)
-
-> Generated by Agent Architect Visual Configurator
-
-## Active Role Mapping
-
-| Role Slot | Tool / Platform | Model / Profile | Dispatch Notes |
-| :--- | :--- | :--- | :--- |
-| **\`ORCHESTRATOR\`** | ${orch} | Default flagship reasoning | Strategy, specs, summaries, sign-off only |
-| **\`CODER_PRIMARY\`** | ${p[0]} | ${p[1]} | \`${p[2]}\` |
-| **\`CODER_LIGHT\`** | ${l[0]} | ${l[1]} | \`${l[2]}\` (disjoint write-lock) |
-| **\`QA_HETEROGENEOUS\`** | ${q[0]} | ${q[1]} | \`${q[2]}\` (READ-ONLY blind review) |
-${mcpRow}
-
-## Enabled Engineering Rules
-${rules.join('\n')}
-
-## Approval Gates
-- Always ask the user before escalating to ultra/max-cost flagship tiers, disabling sandboxes, or making destructive changes.
-`;
-    }
-
-    function buildCommand() {
-      const host = document.getElementById('host').value;
-      const dir = HOST_DIRS[host];
-      const roster = buildRoster();
-      return `# One-line install for ${host}
-TARGET="${dir}"
-mkdir -p "$TARGET/references"
-curl -fsSL https://raw.githubusercontent.com/yujunjoe-source/agent-architect/main/SKILL.md -o "$TARGET/SKILL.md"
-curl -fsSL https://raw.githubusercontent.com/yujunjoe-source/agent-architect/main/references/acceptance-and-cli.md -o "$TARGET/references/acceptance-and-cli.md"
-cat <<'ROSTER_EOF' > "$TARGET/roster.md"
-${roster.trim()}
-ROSTER_EOF
-echo "Installed /architect skill to $TARGET"`;
-    }
-
-    function switchTab(t, btn) {
-      currentTab = t;
-      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-      render();
+    function billTag(b) {
+      if (b === "subscription") return '<span class="tag sub">包月订阅</span>';
+      if (b === "local_free") return '<span class="tag free">本地免费</span>';
+      return '<span class="tag payg">按量 API</span>';
     }
 
     function render() {
-      const pVendor = document.getElementById('primary').value.split('|')[1];
-      const qVendor = document.getElementById('qa').value.split('|')[1];
-      document.getElementById('homoWarn').style.display = (pVendor === qVendor) ? 'block' : 'none';
-      document.getElementById('output').textContent = (currentTab === 'cmd') ? buildCommand() : buildRoster();
+      document.getElementById("hostGrid").innerHTML = HOSTS.map(h => `
+        <button class="choice-btn ${state.host === h.id ? "active" : ""}" onclick="setHost('${h.id}')">
+          <span class="choice-title">${h.label}</span>
+          <span class="choice-sub">${h.sub}</span>
+        </button>
+      `).join("");
+
+      document.getElementById("prefGrid").innerHTML = PREFS.map(p => `
+        <button class="choice-btn ${state.preference === p.id ? "active" : ""}" onclick="setPref('${p.id}')">
+          <span class="choice-title">${p.label}</span>
+          <span class="choice-sub">${p.sub}</span>
+        </button>
+      `).join("");
+
+      for (const [cat, elId] of [["cli", "cliGrid"], ["mcp", "mcpGrid"], ["api", "apiGrid"]]) {
+        document.getElementById(elId).innerHTML = WORKERS.filter(w => w.cat === cat).map(w => `
+          <div class="worker-card ${state.selected.has(w.id) ? "selected" : ""}" onclick="toggleWorker('${w.id}')">
+            <div class="worker-head">
+              <span class="worker-name">${w.name}</span>
+              ${billTag(w.bill)}
+            </div>
+            <div class="worker-meta">${w.desc}</div>
+          </div>
+        `).join("");
+      }
+
+      document.getElementById("customList").innerHTML = state.custom.map((c, idx) => `
+        <span class="pill">
+          ${c.id} (${c.modality}${c.account ? " • " + c.account : ""})
+          <button type="button" onclick="removeCustom(${idx})" title="移除">×</button>
+        </span>
+      `).join("");
+
+      const doc = {
+        schema_version: 2,
+        host: state.host,
+        preference: state.preference,
+        workers: Array.from(state.selected),
+      };
+      if (state.custom.length > 0) doc.custom_workers = state.custom;
+
+      const jsonText = JSON.stringify(doc, null, 2);
+      document.getElementById("poolJson").textContent = jsonText;
+
+      const b64 = btoa(unescape(encodeURIComponent(jsonText)));
+      document.getElementById("autoCmd").textContent =
+        `curl -fsSL https://raw.githubusercontent.com/yujunjoe-source/agent-architect/main/setup.sh | bash -s -- --auto --host ${state.host} --preference ${state.preference}`;
+      document.getElementById("installCmd").textContent =
+        `curl -fsSL https://raw.githubusercontent.com/yujunjoe-source/agent-architect/main/setup.sh | bash -s -- --host ${state.host} --pool-b64 '${b64}'`;
     }
 
-    function copyOutput(btn) {
-      navigator.clipboard.writeText(document.getElementById('output').textContent).then(() => {
-        const old = btn.innerText;
-        btn.innerText = '✅ 已复制！粘贴到终端回车即可';
-        setTimeout(() => btn.innerText = old, 2200);
+    function setHost(id) { state.host = id; render(); }
+    function setPref(id) { state.preference = id; render(); }
+    function toggleWorker(id) {
+      if (state.selected.has(id)) state.selected.delete(id);
+      else state.selected.add(id);
+      render();
+    }
+    function removeCustom(idx) { state.custom.splice(idx, 1); render(); }
+
+    function addCustomWorker() {
+      const id = document.getElementById("cId").value.trim().replace(/[^a-zA-Z0-9_-]/g, "");
+      if (!id) { alert("请先填写 Worker ID（仅支持字母、数字、- 和 _）。"); return; }
+      const mod = document.getElementById("cMod").value;
+      const entry = {
+        id,
+        modality: mod,
+        family: document.getElementById("cFam").value,
+        billing: document.getElementById("cBill").value,
+        approval: document.getElementById("cAppr").value,
+      };
+      const acct = document.getElementById("cAcct").value.trim();
+      const ext = document.getElementById("cExt").value.trim();
+      const model = document.getElementById("cModel").value.trim();
+      const url = document.getElementById("cUrl").value.trim();
+      const env = document.getElementById("cEnv").value.trim();
+      if (acct) entry.account = acct;
+      if (ext) entry.extends = ext;
+      if (mod === "direct_api") {
+        entry.capabilities = ["read_only"];
+        entry.api = { base_url: url || "https://api.example.com/v1", model: model || "model-id", api_key_env: env };
+      } else if (mod === "cli_harness") {
+        entry.capabilities = ["file_edit", "shell_exec", "read_only"];
+        if (model) entry.invoke_hint = model;
+      } else {
+        entry.capabilities = ["read_only"];
+        if (model) entry.invoke_hint = model;
+      }
+      state.custom.push(entry);
+      document.getElementById("cId").value = "";
+      document.getElementById("cAcct").value = "";
+      render();
+    }
+
+    function copyText(elId, btn) {
+      const text = document.getElementById(elId).textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const orig = btn.textContent;
+        btn.textContent = "已复制！";
+        setTimeout(() => btn.textContent = orig, 1400);
       });
     }
 
-    function downloadRoster() {
-      const blob = new Blob([buildRoster()], { type: 'text/markdown;charset=utf-8' });
-      const a = document.createElement('a');
+    function downloadPool() {
+      const blob = new Blob([document.getElementById("poolJson").textContent + "\n"], { type: "application/json" });
+      const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = 'roster.md';
+      a.download = "pool.json";
       a.click();
+      URL.revokeObjectURL(blob);
     }
 
     render();

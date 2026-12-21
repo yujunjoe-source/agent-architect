@@ -1,0 +1,220 @@
+{
+  "schema_version": 2,
+  "trusted_api_hosts": [
+    "api.deepseek.com",
+    "open.bigmodel.cn",
+    "dashscope.aliyuncs.com",
+    "openrouter.ai",
+    "api.openai.com",
+    "api.anthropic.com",
+    "generativelanguage.googleapis.com",
+    "localhost",
+    "127.0.0.1"
+  ],
+  "hosts": {
+    "antigravity": {
+      "label": "Antigravity (AGY)",
+      "family": "google",
+      "skill_dir": "~/.agents/skills/architect"
+    },
+    "claude-code": {
+      "label": "Claude Code",
+      "family": "anthropic",
+      "skill_dir": "~/.claude/skills/architect"
+    },
+    "codex": {
+      "label": "OpenAI Codex CLI",
+      "family": "openai",
+      "skill_dir": "~/.codex/skills/architect"
+    },
+    "opencode": {
+      "label": "OpenCode",
+      "family": "other",
+      "skill_dir": "~/.config/opencode/skills/architect"
+    },
+    "cursor": {
+      "label": "Cursor",
+      "family": "other",
+      "skill_dir": "~/.cursor/skills/architect"
+    },
+    "generic": {
+      "label": "Generic / Project-local",
+      "family": "other",
+      "skill_dir": "./.agents/skills/architect"
+    }
+  },
+  "presets": {
+    "claude-code": {
+      "label": "Claude Code CLI",
+      "modality": "cli_harness",
+      "family": "anthropic",
+      "capabilities": ["file_edit", "shell_exec", "read_only"],
+      "best_for": ["complex_architecture", "refactoring", "code_review", "red_team_debate"],
+      "billing": "subscription",
+      "approval": "auto",
+      "binary": "claude",
+      "invoke_hint": "claude -p \"<task prompt>\" --allowedTools \"Read,Edit,Write,Bash\""
+    },
+    "codex-cli": {
+      "label": "OpenAI Codex CLI",
+      "modality": "cli_harness",
+      "family": "openai",
+      "capabilities": ["file_edit", "shell_exec", "read_only"],
+      "best_for": ["complex_coding", "debugging", "systems_work", "code_review"],
+      "billing": "subscription",
+      "approval": "auto",
+      "binary": "codex",
+      "invoke_hint": "codex exec --skip-git-repo-check -o <summary_path> \"<task prompt>\""
+    },
+    "opencode": {
+      "label": "OpenCode CLI",
+      "modality": "cli_harness",
+      "family": "other",
+      "capabilities": ["file_edit", "shell_exec", "read_only"],
+      "best_for": ["scaffolding", "unit_tests", "light_coding", "code_review"],
+      "billing": "subscription",
+      "approval": "auto",
+      "binary": "opencode",
+      "invoke_hint": "opencode run \"<task prompt>\""
+    },
+    "aider": {
+      "label": "Aider CLI",
+      "modality": "cli_harness",
+      "family": "other",
+      "capabilities": ["file_edit", "shell_exec", "read_only"],
+      "best_for": ["targeted_edits", "refactoring", "unit_tests"],
+      "billing": "payg_api",
+      "approval": "auto",
+      "binary": "aider",
+      "invoke_hint": "aider --yes-always --message \"<task prompt>\" <files>"
+    },
+    "gemini-cli": {
+      "label": "Gemini CLI",
+      "modality": "cli_harness",
+      "family": "google",
+      "capabilities": ["file_edit", "shell_exec", "read_only"],
+      "best_for": ["general_coding", "long_context_analysis", "code_review"],
+      "billing": "subscription",
+      "approval": "auto",
+      "binary": "gemini",
+      "invoke_hint": "gemini -p \"<task prompt>\""
+    },
+    "cursor-agent": {
+      "label": "Cursor Agent CLI",
+      "modality": "cli_harness",
+      "family": "other",
+      "capabilities": ["file_edit", "shell_exec", "read_only"],
+      "best_for": ["general_coding", "refactoring"],
+      "billing": "subscription",
+      "approval": "auto",
+      "binary": "cursor-agent",
+      "invoke_hint": "cursor-agent -p \"<task prompt>\""
+    },
+    "gemini-desktop": {
+      "label": "Gemini Desktop Bridge (MCP)",
+      "modality": "mcp_server",
+      "family": "google",
+      "capabilities": ["read_only", "web_research", "deep_research", "pdf", "image_gen"],
+      "best_for": ["deep_research", "batch_pdf", "codebase_review", "image_assets"],
+      "billing": "subscription",
+      "approval": "auto",
+      "mcp_server": "gemini-desktop",
+      "invoke_hint": "Call MCP tool gemini-desktop:submit (mode=standard|task|deep_research), poll status, fetch result"
+    },
+    "playwright-mcp": {
+      "label": "Playwright / Browser MCP",
+      "modality": "mcp_server",
+      "family": "other",
+      "capabilities": ["browser_qa", "read_only"],
+      "best_for": ["ui_verification", "e2e_testing", "screenshots"],
+      "billing": "local_free",
+      "approval": "auto",
+      "mcp_server": "playwright",
+      "invoke_hint": "Call host browser / Playwright MCP tools to inspect live pages, console logs, and screenshots"
+    },
+    "deepseek-api": {
+      "label": "DeepSeek API (Read-Only QA)",
+      "modality": "direct_api",
+      "family": "deepseek",
+      "capabilities": ["read_only"],
+      "best_for": ["heterogeneous_qa", "code_review", "red_team_debate", "spec_review"],
+      "billing": "payg_api",
+      "approval": "auto",
+      "api": {
+        "base_url": "https://api.deepseek.com/v1",
+        "model": "deepseek-chat",
+        "api_key_env": "DEEPSEEK_API_KEY"
+      }
+    },
+    "zhipu-glm-api": {
+      "label": "Zhipu GLM API (Read-Only QA)",
+      "modality": "direct_api",
+      "family": "zhipu",
+      "capabilities": ["read_only"],
+      "best_for": ["heterogeneous_qa", "code_review", "chinese_docs", "spec_review"],
+      "billing": "payg_api",
+      "approval": "auto",
+      "api": {
+        "base_url": "https://open.bigmodel.cn/api/paas/v4",
+        "model": "glm-4-plus",
+        "api_key_env": "ZHIPU_API_KEY"
+      }
+    },
+    "qwen-dashscope-api": {
+      "label": "Qwen / DashScope API (Read-Only QA)",
+      "modality": "direct_api",
+      "family": "qwen",
+      "capabilities": ["read_only"],
+      "best_for": ["heterogeneous_qa", "code_review", "summarization"],
+      "billing": "payg_api",
+      "approval": "auto",
+      "api": {
+        "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+        "model": "qwen-max",
+        "api_key_env": "DASHSCOPE_API_KEY"
+      }
+    },
+    "openrouter-api": {
+      "label": "OpenRouter API (Read-Only QA)",
+      "modality": "direct_api",
+      "family": "other",
+      "capabilities": ["read_only"],
+      "best_for": ["heterogeneous_qa", "red_team_debate", "fallback_review"],
+      "billing": "payg_api",
+      "approval": "auto",
+      "api": {
+        "base_url": "https://openrouter.ai/api/v1",
+        "model": "anthropic/claude-sonnet-4",
+        "api_key_env": "OPENROUTER_API_KEY"
+      }
+    },
+    "openai-api": {
+      "label": "OpenAI API (Read-Only QA)",
+      "modality": "direct_api",
+      "family": "openai",
+      "capabilities": ["read_only"],
+      "best_for": ["heterogeneous_qa", "red_team_debate", "code_review"],
+      "billing": "payg_api",
+      "approval": "ask_user",
+      "api": {
+        "base_url": "https://api.openai.com/v1",
+        "model": "gpt-4.1",
+        "api_key_env": "OPENAI_API_KEY"
+      }
+    },
+    "ollama-local": {
+      "label": "Ollama Local (Free, Private)",
+      "modality": "direct_api",
+      "family": "local",
+      "capabilities": ["read_only"],
+      "best_for": ["private_review", "summarization", "offline_qa"],
+      "billing": "local_free",
+      "approval": "auto",
+      "api": {
+        "base_url": "http://localhost:11434/v1",
+        "model": "qwen2.5-coder:14b",
+        "api_key_env": ""
+      }
+    }
+  }
+}

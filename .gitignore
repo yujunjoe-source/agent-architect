@@ -1,4 +1,5 @@
 .DS_Store
-scratch/
-*.log
-roster.md
+__pycache__/
+*.pyc
+.agent-architect/
+pool.json
